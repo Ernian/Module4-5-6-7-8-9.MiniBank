@@ -3,8 +3,11 @@ package com.minibank.service;
 import com.minibank.dto.ClientDto;
 import com.minibank.entity.Client;
 import com.minibank.repository.ClientRepository;
+import jakarta.persistence.EntityExistsException;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
+
+import java.util.Optional;
 
 @Service
 public class ClientService {
@@ -24,6 +27,14 @@ public class ClientService {
     }
 
     public ClientDto registerClient(ClientDto clientDto) {
+        Optional<Client> clientByEmail = clientRepository.findClientByEmail(clientDto.email());
+
+        if (clientByEmail.isPresent()) {
+            throw new EntityExistsException(
+                    String.format("Client with email %s already exists", clientDto.email())
+            );
+        }
+
         Client savedClient = clientRepository.save(
                 ClientDto.toEntity(clientDto)
         );

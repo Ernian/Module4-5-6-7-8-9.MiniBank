@@ -1,5 +1,6 @@
 package com.minibank.controller;
 
+import jakarta.persistence.EntityExistsException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -25,5 +26,12 @@ public class GlobalExceptionHandler {
         );
 
         return ResponseEntity.badRequest().body(errors);
+    }
+
+    @ExceptionHandler(EntityExistsException.class)
+    public ResponseEntity<String> handleValidation(
+            EntityExistsException ex
+    ) {
+        return ResponseEntity.badRequest().body(ex.getMessage());
     }
 }
