@@ -7,8 +7,6 @@ import jakarta.persistence.EntityExistsException;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
 
-import java.util.Optional;
-
 @Service
 public class ClientService {
     private final ClientRepository clientRepository;
@@ -27,9 +25,7 @@ public class ClientService {
     }
 
     public ClientDto registerClient(ClientDto clientDto) {
-        Optional<Client> clientByEmail = clientRepository.findClientByEmail(clientDto.email());
-
-        if (clientByEmail.isPresent()) {
+        if (clientRepository.existsClientByEmail(clientDto.email())) {
             throw new EntityExistsException(
                     String.format("Client with email %s already exists", clientDto.email())
             );
