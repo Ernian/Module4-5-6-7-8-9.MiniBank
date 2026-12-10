@@ -1,5 +1,6 @@
 package com.minibank.service;
 
+import com.minibank.config.ConfigProperties;
 import com.minibank.dto.TransferRequest;
 import com.minibank.dto.TransferResponse;
 import com.minibank.entity.Account;
@@ -18,13 +19,16 @@ import java.time.LocalDateTime;
 public class BankService {
     private final AccountRepository accountRepository;
     private final TransactionRepository transactionRepository;
+    private final ConfigProperties properties;
 
     public BankService(
             AccountRepository accountRepository,
-            TransactionRepository transactionRepository
+            TransactionRepository transactionRepository,
+            ConfigProperties properties
     ) {
         this.accountRepository = accountRepository;
         this.transactionRepository = transactionRepository;
+        this.properties = properties;
     }
 
     @Transactional
@@ -35,6 +39,10 @@ public class BankService {
         BigDecimal fromBalance = fromAccount.getBalance();
         BigDecimal toBalance = toAccount.getBalance();
         BigDecimal amount = request.amount();
+
+        if (amount.compareTo(properties.getThresholdBigTransfer()) > 0) {
+            doSomeThingOnBigTransfer();
+        }
 
         fromAccount.setBalance(fromBalance.subtract(amount));
         toAccount.setBalance(toBalance.add(amount));
@@ -63,6 +71,10 @@ public class BankService {
                 amount,
                 LocalDateTime.now().toString()
         );
+    }
+
+    public void doSomeThingOnBigTransfer() {
+        System.out.println("=========\nBig transfer\n=========");
     }
 
     private Account getAccountById(Long id) {

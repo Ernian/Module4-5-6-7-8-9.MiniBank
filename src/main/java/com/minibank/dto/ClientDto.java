@@ -5,6 +5,8 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
+import java.util.List;
+
 public record ClientDto(
         Long id,
 
@@ -15,7 +17,9 @@ public record ClientDto(
         @Email
         @NotBlank
         @Size(min = 2, max = 255)
-        String email
+        String email,
+
+        List<AccountDto> accounts
 ) {
     public static Client toEntity(ClientDto clientDto) {
         return new Client(
@@ -28,7 +32,10 @@ public record ClientDto(
         return new ClientDto(
                 client.getId(),
                 client.getName(),
-                client.getEmail()
+                client.getEmail(),
+                client.getAccounts().stream()
+                        .map(AccountDto::fromEntity)
+                        .toList()
         );
     }
 }
