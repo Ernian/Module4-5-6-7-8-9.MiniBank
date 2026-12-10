@@ -7,6 +7,8 @@ import jakarta.persistence.EntityExistsException;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 public class ClientService {
     private final ClientRepository clientRepository;
@@ -36,5 +38,11 @@ public class ClientService {
         );
 
         return ClientDto.fromEntity(savedClient);
+    }
+
+    public List<ClientDto> findAllWithAccounts() {
+        return clientRepository.findAllWithAccounts().stream()
+                .map(ClientDto::fromEntity)
+                .toList();
     }
 }
