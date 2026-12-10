@@ -13,6 +13,7 @@ import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -44,7 +45,7 @@ public class Client {
             orphanRemoval = true,
             fetch = FetchType.LAZY
     )
-    List<Account> accounts;
+    List<Account> accounts =  new ArrayList<>();
 
     public Client() {
     }
