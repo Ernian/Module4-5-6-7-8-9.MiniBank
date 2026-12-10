@@ -4,9 +4,9 @@ server:
 spring:
   datasource:
     driver-class-name: org.postgresql.Driver
-    url: jdbc:postgresql://localhost:5432/mini_bank
-    username: user
-    password: pass
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/mini_bank}
+    username: ${DB_USERNAME:user}
+    password: ${DB_PASSWORD:pass}
 
   jpa:
     database-platform: org.hibernate.dialect.PostgreSQLDialect
@@ -22,3 +22,11 @@ spring:
 
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.yaml
+
+logging:
+  level:
+    org.hibernate.SQL: DEBUG
+    org.hibernate.session.metrics: DEBUG
+
+minibank:
+  threshold-big-transfer: 1000
