@@ -40,6 +40,12 @@ public class BankService {
         BigDecimal toBalance = toAccount.getBalance();
         BigDecimal amount = request.amount();
 
+        if (fromBalance.compareTo(amount) < 0) {
+            throw new IllegalStateException(String.format(
+                    "Insufficient funds on account %d: balance %s, requested %s",
+                    request.fromAccountId(), fromBalance, amount));
+        }
+
         if (amount.compareTo(properties.getThresholdBigTransfer()) > 0) {
             doSomeThingOnBigTransfer();
         }
