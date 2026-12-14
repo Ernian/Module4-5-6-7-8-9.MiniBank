@@ -38,6 +38,12 @@ public class AccountService {
                         String.format("Client with id %d not found", accountDto.clientId())
                 ));
 
+        if (accountRepository.existsByAccountNumber(accountDto.accountNumber())) {
+            throw new IllegalStateException(
+                    String.format("Account with number %s already exists", accountDto.accountNumber())
+            );
+        }
+
         Account accountToSave = new Account(
                 client,
                 accountDto.accountNumber(),
