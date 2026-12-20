@@ -1,6 +1,7 @@
 package com.minibank.service;
 
 import com.minibank.config.ConfigProperties;
+import com.minibank.dto.TransactionEvent;
 import com.minibank.dto.TransferRequest;
 import com.minibank.dto.TransferResponse;
 import com.minibank.entity.Account;
@@ -20,15 +21,18 @@ public class BankService {
     private final AccountRepository accountRepository;
     private final TransactionRepository transactionRepository;
     private final ConfigProperties properties;
+    private final TransactionEventPublisher publisher;
 
     public BankService(
             AccountRepository accountRepository,
             TransactionRepository transactionRepository,
-            ConfigProperties properties
+            ConfigProperties properties,
+            TransactionEventPublisher publisher
     ) {
         this.accountRepository = accountRepository;
         this.transactionRepository = transactionRepository;
         this.properties = properties;
+        this.publisher = publisher;
     }
 
     @Transactional
@@ -67,8 +71,11 @@ public class BankService {
 
         accountRepository.save(fromAccount);
         accountRepository.save(toAccount);
-        transactionRepository.save(transactionOut);
-        transactionRepository.save(transactionIn);
+        Transaction savedTransactionIn = transactionRepository.save(transactionOut);
+        Transaction savedTransactionOut = transactionRepository.save(transactionIn);
+
+        publisher.publish(TransactionEvent.fromTransaction(savedTransactionIn));
+        publisher.publish(TransactionEvent.fromTransaction(savedTransactionOut));
 
         return new TransferResponse(
                 true,
