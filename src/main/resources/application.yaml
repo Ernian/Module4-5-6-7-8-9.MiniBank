@@ -30,3 +30,11 @@ logging:
 
 minibank:
   threshold-big-transfer: 1000
+
+kafka:
+  bootstrap-servers: localhost:9092
+  group-id:
+    transaction-event: transaction-event
+  topic:
+    transaction-events: transaction-events
+    transaction-events-dlq: transaction-events-dlq
