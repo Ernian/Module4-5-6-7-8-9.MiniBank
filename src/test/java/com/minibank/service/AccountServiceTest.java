@@ -14,9 +14,12 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
@@ -100,5 +103,85 @@ public class AccountServiceTest {
                 EntityNotFoundException.class,
                 () -> accountService.openAccount(accountDto)
         );
+    }
+
+    @Test
+    @DisplayName("Test withoutSynchronizedDeposit method, race condition")
+    void test5() {
+        int transfersCount = 10_000;
+        int threadsCount = 60;
+        BigDecimal expectedBalance = new BigDecimal(threadsCount * transfersCount);
+        List<Thread> threads = new ArrayList<>(threadsCount);
+        Client client = new Client();
+        Account account = new Account(
+                client,
+                "ACC-1",
+                BigDecimal.ZERO
+        );
+
+        Runnable task = () -> {
+            for (int i = 0; i < transfersCount; i++) {
+                accountService.withoutSynchronizedDeposit(
+                        account,
+                        BigDecimal.ONE
+                );
+            }
+        };
+
+        for (int i = 0; i < threadsCount; i++) {
+            Thread thread = new Thread(task);
+            thread.start();
+            threads.add(thread);
+        }
+
+        threads.forEach(thread -> {
+            try {
+                thread.join();
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+        });
+
+        assertNotEquals(expectedBalance,account.getBalance());
+    }
+
+    @Test
+    @DisplayName("Test synchronizedDeposit method, without lost updates")
+    void test6() {
+        int transfersCount = 10_000;
+        int threadsCount = 60;
+        BigDecimal expectedBalance = new BigDecimal(threadsCount * transfersCount);
+        List<Thread> threads = new ArrayList<>(threadsCount);
+        Client client = new Client();
+        Account account = new Account(
+                client,
+                "ACC-1",
+                BigDecimal.ZERO
+        );
+
+        Runnable task = () -> {
+            for (int i = 0; i < transfersCount; i++) {
+                accountService.synchronizedDeposit(
+                        account,
+                        BigDecimal.ONE
+                );
+            }
+        };
+
+        for (int i = 0; i < threadsCount; i++) {
+            Thread thread = new Thread(task);
+            thread.start();
+            threads.add(thread);
+        }
+
+        threads.forEach(thread -> {
+            try {
+                thread.join();
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+        });
+
+        assertEquals(expectedBalance,account.getBalance());
     }
 }
