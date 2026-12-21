@@ -30,6 +30,7 @@ logging:
 
 minibank:
   threshold-big-transfer: 1000
+  base-url: https://jsonplaceholder.org
 
 kafka:
   bootstrap-servers: localhost:9092
