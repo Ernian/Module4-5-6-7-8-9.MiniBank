@@ -53,4 +53,12 @@ public class AccountService {
         Account savedAccount = accountRepository.save(accountToSave);
         return AccountDto.fromEntity(savedAccount);
     }
+
+    public void withoutSynchronizedDeposit(Account account, BigDecimal amount) {
+        account.setBalance(account.getBalance().add(amount));
+    }
+
+    public synchronized void synchronizedDeposit(Account account, BigDecimal amount) {
+        account.setBalance(account.getBalance().add(amount));
+    }
 }
